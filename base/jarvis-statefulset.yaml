@@ -1,0 +1,89 @@
+# Jarvis: una sola replica con stato su volume (data/, logs/, workspace/).
+# Il primo avvio copia il seme di workspace/ dall'immagine nel volume, senza sovrascrivere.
+# Le chiavi arrivano dal Secret jarvis-secrets (vedi README): nessun valore nel repository.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jarvis
+  labels:
+    app.kubernetes.io/name: jarvis
+    app.kubernetes.io/part-of: jarvis
+spec:
+  serviceName: jarvis
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jarvis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: jarvis
+        app.kubernetes.io/part-of: jarvis
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      initContainers:
+        - name: seed-workspace
+          image: jarvis
+          command:
+            - sh
+            - -c
+            - "mkdir -p /state/data /state/logs /state/workspace && cp -rn /app/workspace/. /state/workspace/"
+          volumeMounts:
+            - name: state
+              mountPath: /state
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: jarvis
+          image: jarvis
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: HUB_TZ
+              value: Europe/Rome
+            - name: EMAIL_GATEWAY_URL
+              value: http://gateway-email:8080
+            - name: EMAIL_GATEWAY_MCP_URL
+              value: http://gateway-email:8080/mcp
+          envFrom:
+            - secretRef:
+                name: jarvis-secrets
+          volumeMounts:
+            - name: state
+              mountPath: /app/data
+              subPath: data
+            - name: state
+              mountPath: /app/logs
+              subPath: logs
+            - name: state
+              mountPath: /app/workspace
+              subPath: workspace
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+  volumeClaimTemplates:
+    - metadata:
+        name: state
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

@@ -1,0 +1,22 @@
+# Solo il pod di Jarvis può raggiungere il gateway email. L'uscita verso Microsoft non è limitata.
+# Richiede un CNI che applichi le NetworkPolicy: verificarlo sul cluster di casa.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gateway-email-solo-jarvis
+  labels:
+    app.kubernetes.io/part-of: jarvis
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gateway-email
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: jarvis
+      ports:
+        - protocol: TCP
+          port: 8080

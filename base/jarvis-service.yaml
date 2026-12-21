@@ -1,0 +1,17 @@
+# Solo rete interna del cluster. Nessun ingress: l'endpoint AG-UI di Jarvis non ha ancora
+# autenticazione (vedi docs/kubernetes.md nel repository Jarvis, fase 4).
+apiVersion: v1
+kind: Service
+metadata:
+  name: jarvis
+  labels:
+    app.kubernetes.io/name: jarvis
+    app.kubernetes.io/part-of: jarvis
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: jarvis
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

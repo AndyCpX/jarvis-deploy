@@ -1,0 +1,13 @@
+# Refresh token Microsoft/Google e audit del gateway email.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway-email-data
+  labels:
+    app.kubernetes.io/name: gateway-email
+    app.kubernetes.io/part-of: jarvis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,12 @@
+# Overlay per il cluster di casa. Il tag dell'immagine va impostato al commit che si vuole
+# distribuire (lo produce il workflow immagine-jarvis del repository Jarvis).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+images:
+  - name: jarvis
+    newName: ghcr.io/andycpx/jarvis
+    newTag: DA-IMPOSTARE-CON-IL-SHA
