@@ -9,4 +9,4 @@ resources:
 images:
   - name: jarvis
     newName: ghcr.io/andycpx/jarvis
-    newTag: sha-606d0770283e4273da9c0a7b349c17888b374bd9
+    newTag: sha-753dbf254fed9787f15fd879a2ef0bdc9e19feda
